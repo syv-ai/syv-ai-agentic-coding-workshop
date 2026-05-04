@@ -1,45 +1,116 @@
-# Agentic coding workshop — starter tasks
+# Agentic coding workshop
 
-Four small, self-contained tasks designed for a 20-minute hands-on block in a workshop on agentic coding. Each task is real enough to feel meaningful and small enough to actually finish.
+A scaffold for a 20-40 minute hands-on block on agentic coding. Three tracks, one shared toolset, designed to surface how *you* work with an agent.
 
-The tasks are written to be **tool-agnostic** — pick whatever AI tool you have available (Copilot in your IDE, Claude Code, Cursor, ChatGPT/Claude.ai with copy-paste, Cline, Aider, anything). The point is not to learn a tool; it is to notice how *you* work with one.
+The repo is **tool-agnostic** — pick whatever AI tool you have available (Copilot in your IDE, Claude Code, Cursor, ChatGPT/Claude.ai with copy-paste, Cline, Aider, anything). The point is not to learn a tool; it is to notice how *you* work with one.
 
-The tasks are written in **Python** so they're approachable regardless of your day-to-day language, but the lessons are language-agnostic.
+The pre-baked tasks are in **Python** so they're approachable regardless of your day-to-day language, but the lessons are language-agnostic.
 
 ## Setup
 
 ```bash
-git clone <this-repo>
-cd agentic-coding-workshop
+git clone git@github.com:syv-ai/syv-ai-agentic-coding-workshop.git
+cd syv-ai-agentic-coding-workshop
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
+chmod +x validate.sh
+./validate.sh    # confirm setup works
 ```
 
-Each task lives in its own directory and is independent. Pick one task for the 20-minute block. Don't try to do all four — the goal is depth on one, not coverage of all.
+## Pick one track
+
+Don't try to cover all three. Depth on one beats coverage of all.
+
+### Track A — Pre-baked tasks
+
+Four small, self-contained Python tasks. Each is real enough to feel meaningful and small enough to actually finish.
+
+1. **`01-scaffold-tests/`** — a function exists; scaffold a test suite that catches happy path and edge cases.
+2. **`02-refactor-module/`** — a messy module with mixed concerns; refactor it without changing behavior.
+3. **`03-generate-cli/`** — a small library exists; build a CLI wrapper for it.
+4. **`04-process-log/`** — a sample log file exists; extract a specific signal from it.
+
+Each task directory has its own README with a "Done means" block. Read it before you start.
+
+### Track B — Open station (bring your own)
+
+`99-open-station/` is intentionally empty. Bring an idea from your own backlog — a small internal tool, a migration script, a log-parser, a one-off report generator.
+
+1. Open `99-open-station/SPEC.md` and **fill it in before you open the agent.** Done means, out of scope, context, constraints, verification.
+2. Drop relevant context into the directory: a snippet from another repo, an example output, an API spec.
+3. Invoke your agent with the spec as the brief.
+4. Run `./validate.sh 99-open-station` between iterations.
+
+If you have Claude Code, run the `spec-validator` subagent on your SPEC.md before coding.
+
+### Track C — Open source contribution
+
+Pick an open issue in a real repo, fix it. This tests "agentic coding on an unfamiliar codebase" — the hardest real-world version of what we're learning.
+
+Two suggested repos (both maintained by syv.ai):
+
+- **[`raskrebs/sonar`](https://github.com/raskrebs/sonar)** — issues at <https://github.com/raskrebs/sonar/issues>
+- **[`syv-ai/dash`](https://github.com/syv-ai/dash)** — issues at <https://github.com/syv-ai/dash/issues>
+
+You're welcome to use a different open source repo you already work in.
+
+**How to start:**
+
+```bash
+# Outside the workshop directory:
+cd ~/code  # or wherever you keep clones
+git clone git@github.com:raskrebs/sonar.git    # or syv-ai/dash
+cd sonar
+# Read the repo's own README and AGENTS.md / CONTRIBUTING.md
+```
+
+**Picking the right issue:**
+
+Browse the issue list. Look for:
+
+- **Single-file changes.** Bug fixes localized to one module, doc fixes, small features with clear acceptance criteria.
+- **Clear "done"**. The issue says what success looks like, or you can decide it yourself in one sentence.
+- **Edge of the codebase.** CLI flags, utility functions, isolated modules. Not "redesign the auth layer".
+
+Skip:
+
+- Anything labelled `discussion`, `RFC`, `blocked`, `wontfix`.
+- Anything that touches three or more files.
+- Anything where the comments make it clear a maintainer is mid-conversation.
+
+If you have Claude Code, the `issue-explorer` subagent can read an issue URL and give you a verdict (GOOD CANDIDATE / RISKY / SKIP) plus likely files. Use it to triage 2-3 issues fast.
+
+**Don't push commits to sonar/dash without explicit approval.** The goal is to learn, not to land surprise PRs.
 
 ## How this repo is set up (and why)
 
-The repo is a worked example of the practices we're presenting. Each piece is intentional:
+Each piece is a worked example of a practice we're presenting:
 
-- **`AGENTS.md`** — instruction file at the root. Tells your agent the repo conventions, when to ask, and what *not* to do. Read it before starting; if your tool reads `AGENTS.md` (Claude Code, Codex CLI), it's already in context.
-- **`pyproject.toml`** — `ruff` and `mypy` configured. Deterministic infrastructure that catches what review can't. Run `ruff check .` and `mypy .` to feel it.
-- **`.pre-commit-config.yaml`** — optional pre-commit hooks. Same checks, run automatically.
-- **`.claude/agents/reviewer.md`** — a Claude Code subagent you can invoke after the agent claims a task is done. Surfaces scope-creep, silent assumptions, missing verification.
+- **`AGENTS.md`** — instruction file at the root. Tells your agent the repo conventions, the spec-first workflow, when to ask, what *not* to do. If your tool reads `AGENTS.md` (Claude Code, Codex CLI), it's already in context. For other tools, paste it into your system prompt or rules file.
+- **`validate.sh`** — single verify entry point. Runs ruff (lint + format), mypy, and pytest in one command. Agents can call it themselves between iterations. This is the "deterministic counterweight" pattern: a stochastic agent paired with a checking script that says the same thing every time.
+- **`pyproject.toml`** — ruff and mypy configured.
+- **`.pre-commit-config.yaml`** — optional pre-commit hooks. Same checks, run automatically on commit.
+- **`.claude/agents/`** — four Claude Code subagents that map to the spec-first workflow:
+  - **`spec-validator`** — runs before coding, catches gaps in your spec.
+  - **`context-gatherer`** — runs before coding in unfamiliar code, surveys the territory.
+  - **`issue-explorer`** — for the OSS track; reads a GitHub issue and reports if it's workshop-sized.
+  - **`reviewer`** — runs after the agent claims done; surfaces scope-creep and silent assumptions.
 
-If your tool doesn't pick up some of these (Cursor, ChatGPT, etc.), the patterns still transfer — you can paste `AGENTS.md` into a system prompt or rules file.
+## Tool quickstart
 
-## Tasks
+Bring `AGENTS.md` into your tool's context. Each tool has its own way:
 
-1. **`01-scaffold-tests/`** — A function exists. Use your AI tool to scaffold a test suite that catches both happy path and edge cases. Practice prompting for coverage and reading what the agent generated critically.
-2. **`02-refactor-module/`** — A messy module exists with mixed concerns. Use your AI tool to refactor it without changing behavior. Practice scoping the refactor and keeping the agent honest about what it actually changed.
-3. **`03-generate-cli/`** — A small library exists. Use your AI tool to build a CLI wrapper for it. Practice articulating what's in and out of scope before the agent starts.
-4. **`04-process-log/`** — A sample log file exists. Use your AI tool to build a script that extracts a specific signal from it. Practice working with messy real-world data and defending the parsing assumptions the agent (and you) made.
+- **Claude Code** — automatic. Just `cd` into the repo and start.
+- **Codex CLI** — automatic. Reads `AGENTS.md` from the working directory.
+- **Cursor** — copy `AGENTS.md` content into `.cursorrules` (or paste into chat as the first message).
+- **GitHub Copilot Chat** — paste `AGENTS.md` into a `.github/copilot-instructions.md` file or include it in the first chat message.
+- **ChatGPT / Claude.ai (web)** — paste `AGENTS.md` into a Project's instructions, or send it as the first message in a new chat.
 
-Each task's `README.md` says what success looks like and what to notice. The point of every task is the **noticing**, not the finishing.
+The subagents in `.claude/agents/` are Claude-Code-specific. The patterns they encode (spec-validator, context-gatherer, issue-explorer, reviewer) transfer to any tool — you just invoke them by quoting the relevant agent file in chat instead of via subagent dispatch.
 
 ## What "done" means
 
-For all four tasks, you are done when you can answer these three questions out loud:
+For every track, you are done when you can answer these three questions out loud:
 
 1. **What did the agent get right that you didn't expect?**
 2. **What did the agent get wrong (or skip, or assume) that mattered?**
@@ -53,10 +124,13 @@ If the code works but you can't answer those, you finished the task and missed t
 - Not a benchmark. The tasks aren't calibrated for cross-person comparison.
 - Not a productivity demo. The point is to surface where agents help, where they don't, and where you need to be more careful than feels natural.
 
-## Running tests
+## Running things directly
 
-Most tasks come with starter tests:
+If you want to skip `validate.sh` and run pieces individually:
 
 ```bash
+ruff check .
+ruff format --check .
+mypy .
 pytest 01-scaffold-tests/
 ```
