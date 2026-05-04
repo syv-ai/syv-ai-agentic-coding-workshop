@@ -1,0 +1,33 @@
+[project]
+name = "agentic-coding-workshop"
+version = "0.1.0"
+description = "Hands-on tasks for the agentic coding workshop"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "W"]
+ignore = ["E501"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.mypy]
+python_version = "3.11"
+warn_unused_ignores = true
+warn_redundant_casts = true
+disallow_untyped_defs = false
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = [
+  "01-scaffold-tests",
+  "02-refactor-module",
+  "03-generate-cli",
+  "04-process-log",
+]
+python_files = ["test_*.py", "tests_*.py", "*_test.py"]

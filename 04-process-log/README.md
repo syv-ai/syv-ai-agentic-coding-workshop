@@ -10,6 +10,22 @@ Pick **one** of these signals to extract — don't try to do all three:
 2. **Slowest 10 requests.** Each request has a "completed in Xms" line somewhere in its output. Output: top 10 by latency, with request ID.
 3. **Errors clustered by message pattern.** Group similar error messages (e.g. "DB connection refused" and "DB connection refused (retry 1)" should cluster), output the top 5 clusters.
 
+## How to use this folder
+
+```bash
+# Inspect the log first
+head -200 04-process-log/sample.log
+
+# After your agent has built the script
+python 04-process-log/<your-script>.py
+```
+
+Files in this folder:
+- `sample.log` — the log to process
+- `generate_log.py` — script that produced sample.log (don't modify)
+- `README.md` — this file
+- (Your agent will add a script like `analyze.py`)
+
 ## What to do
 
 1. **Open `sample.log` first.** Skim 50–100 lines yourself before writing a single prompt. You need a baseline opinion about what's regular and what isn't.
@@ -17,9 +33,17 @@ Pick **one** of these signals to extract — don't try to do all three:
 3. Watch what assumptions the agent makes. Do not let it run wild.
 4. Run the script. Spot-check a few outputs against the log file by hand.
 
-## What success looks like
+## Done means
 
-You are done when you can answer:
+1. The script runs on `sample.log` without crashing.
+2. You have spot-checked a sample of the output against the log file by hand.
+3. The parsing assumptions are explicit — surfaced by you or the agent, not hidden in the code.
+4. You know how malformed lines are handled (dropped? errored? skipped silently?).
+5. You can answer the reflective questions below.
+
+Touch only `04-process-log/`. Don't modify `generate_log.py` or `sample.log`.
+
+## Reflective questions
 
 - **What parsing assumption did the agent make that you didn't explicitly ask for?**
 - **Did the agent's script handle malformed lines gracefully, or silently drop them, or crash?**
@@ -32,6 +56,7 @@ If the script produces a clean output but you can't defend the numbers, you've b
 - Real-world logs are messier than the agent expects. Watch how it handles edge cases — does it ask, assume, or fail loudly?
 - "Top 10 slowest" sounds simple. The agent will probably define "slowest" in a way that matches some lines and not others. Did it tell you what definition it picked?
 - Did the agent write any tests? If not, how would you verify its output is right?
+- If the agent used `AskUserQuestion` (or equivalent) about how to handle malformed lines, mixed timezone formats, or what counts as a "request" — that's exactly the tool working as designed. If it didn't ask, look at what it picked silently.
 
 ## Hint
 

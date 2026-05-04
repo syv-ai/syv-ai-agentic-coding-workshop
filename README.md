@@ -17,6 +17,17 @@ pip install -r requirements.txt
 
 Each task lives in its own directory and is independent. Pick one task for the 20-minute block. Don't try to do all four — the goal is depth on one, not coverage of all.
 
+## How this repo is set up (and why)
+
+The repo is a worked example of the practices we're presenting. Each piece is intentional:
+
+- **`AGENTS.md`** — instruction file at the root. Tells your agent the repo conventions, when to ask, and what *not* to do. Read it before starting; if your tool reads `AGENTS.md` (Claude Code, Codex CLI), it's already in context.
+- **`pyproject.toml`** — `ruff` and `mypy` configured. Deterministic infrastructure that catches what review can't. Run `ruff check .` and `mypy .` to feel it.
+- **`.pre-commit-config.yaml`** — optional pre-commit hooks. Same checks, run automatically.
+- **`.claude/agents/reviewer.md`** — a Claude Code subagent you can invoke after the agent claims a task is done. Surfaces scope-creep, silent assumptions, missing verification.
+
+If your tool doesn't pick up some of these (Cursor, ChatGPT, etc.), the patterns still transfer — you can paste `AGENTS.md` into a system prompt or rules file.
+
 ## Tasks
 
 1. **`01-scaffold-tests/`** — A function exists. Use your AI tool to scaffold a test suite that catches both happy path and edge cases. Practice prompting for coverage and reading what the agent generated critically.
